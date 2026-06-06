@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Tenses - Mukammal Bayan & Q&A</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.1rem;
+            color: #bdc3c7;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 20px 80px; /* Added bottom padding for chatbot */
+        }
+        /* Tabs Styling */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+        .tab-btn:hover {
+            opacity: 0.8;
+        }
+        .tab-btn.present { background-color: #27ae60; color: white; }
+        .tab-btn.past { background-color: #2980b9; color: white; }
+        .tab-btn.future { background-color: #8e44ad; color: white; }
+        .tab-btn.extras { background-color: #e67e22; color: white; }
+        
+        .tab-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Content Styling */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 5px solid;
+        }
+        .card.present-card { border-top-color: #27ae60; }
+        .card.past-card { border-top-color: #2980b9; }
+        .card.future-card { border-top-color: #8e44ad; }
+
+        .card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        .card h4 {
+            margin-top: 10px;
+            color: #555;
+            font-size: 1rem;
+        }
+        .card p, .card li {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .structure-box {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #ccc;
+            margin: 10px 0;
+            font-family: monospace;
+            font-weight: bold;
+            color: #d35400;
+        }
+        .keywords {
+            margin-top: 10px;
+        }
+        .keyword-badge {
+            display: inline-block;
+            background: #e0e0e0;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin: 2px;
+        }
+        .extras-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        /* --- CHATBOT STYLES --- */
+        .chat-icon {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: 0.3s;
+        }
+        .chat-icon:hover {
+            background-color: #1a252f;
+            transform: scale(1.1);
+        }
+        .chat-box {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            height: 450px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000;
+        }
+        .chat-box.active {
+            display: flex;
+        }
+        .chat-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .bot-message {
+            background-color: #e1f5fe;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .user-message {
+            background-color: #2c3e50;
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 10px;
+            background-color: white;
+            border-top: 1px solid #ddd;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        .chat-send-btn {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .chat-send-btn:hover {
+            background-color: #1a252f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>English Tenses</h1>
+        <p>Mukammal Bayan (Complete Explanation)</p>
+    </div>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn present active" onclick="openTab('present')">1. Present (Haal)</button>
+            <button class="tab-btn past" onclick="openTab('past')">2. Past (Maazi)</button>
+            <button class="tab-btn future" onclick="openTab('future')">3. Future (Mustaqbil)</button>
+            <button class="tab-btn extras" onclick="openTab('extras')">Extras & Verbs</button>
+        </div>
+
+        <!-- Present Tenses -->
+        <div id="present" class="tab-content active">
+            <div class="cards-grid">
+                <div class="card present-card">
+                    <h3>Simple Present Tense</h3>
+                    <h4>Use:</h4><p>Rozmarra aadat, Haqeeqat, Universal truth, Routine</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + V¹ + Object</div>
+                    <h4>Example:</h4><p>I play cricket. The sun rises in the east.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Always</span> <span class="keyword-badge">Usually</span> <span class="keyword-badge">Often</span> <span class="keyword-badge">Sometimes</span> <span class="keyword-badge">Every day</span></div>
+                </div>
+                <div class="card present-card">
+                    <h3>Present Continuous Tense</h3>
+                    <h4>Use:</h4><p>Is waqt jaari kaam, Temporary action</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + am/is/are + V¹+ing + Object</div>
+                    <h4>Example:</h4><p>I am playing cricket. She is reading a book.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Now</span> <span class="keyword-badge">Right now</span> <span class="keyword-badge">At present</span> <span class="keyword-badge">Currently</span></div>
+                </div>
+                <div class="card present-card">
+                    <h3>Present Perfect Tense</h3>
+                    <h4>Use:</h4><p>Kaam mukammal ho chuka ho, Result mojood ho</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + has/have + V³ + Object</div>
+                    <h4>Example:</h4><p>I have played cricket. She has completed her work.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Already</span> <span class="keyword-badge">Just</span> <span class="keyword-badge">Yet</span> <span class="keyword-badge">Recently</span> <span class="keyword-badge">Ever</span> <span class="keyword-badge">Never</span></div>
+                </div>
+                <div class="card present-card">
+                    <h3>Present Perfect Continuous</h3>
+                    <h4>Use:</h4><p>Kaam maazi mein shuru hua aur ab tak jaari ho</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + has/have been + V¹+ing + Object + since/for</div>
+                    <h4>Example:</h4><p>I have been playing cricket for two hours. She has been studying since morning.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Since</span> <span class="keyword-badge">For</span> <span class="keyword-badge">All day</span> <span class="keyword-badge">All morning</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Past Tenses -->
+        <div id="past" class="tab-content">
+            <div class="cards-grid">
+                <div class="card past-card">
+                    <h3>Simple Past Tense</h3>
+                    <h4>Use:</h4><p>Guzra hua kaam</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + V² + Object</div>
+                    <h4>Example:</h4><p>I played cricket. She went to school.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Yesterday</span> <span class="keyword-badge">Last week</span> <span class="keyword-badge">Ago</span> <span class="keyword-badge">In 2020</span></div>
+                </div>
+                <div class="card past-card">
+                    <h3>Past Continuous Tense</h3>
+                    <h4>Use:</h4><p>Maazi mein kisi waqt jaari kaam</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + was/were + V¹+ing + Object</div>
+                    <h4>Example:</h4><p>I was playing cricket. They were watching TV.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">While</span> <span class="keyword-badge">When</span> <span class="keyword-badge">At that time</span></div>
+                </div>
+                <div class="card past-card">
+                    <h3>Past Perfect Tense</h3>
+                    <h4>Use:</h4><p>Maazi ke do kaamon mein pehle mukammal hone wala kaam</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + had + V³ + Object</div>
+                    <h4>Example:</h4><p>I had played cricket before he arrived. She had finished her homework.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Before</span> <span class="keyword-badge">After</span> <span class="keyword-badge">By the time</span></div>
+                </div>
+                <div class="card past-card">
+                    <h3>Past Perfect Continuous</h3>
+                    <h4>Use:</h4><p>Maazi mein kisi muddat tak jaari rehne wala kaam</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + had been + V¹+ing + Object + since/for</div>
+                    <h4>Example:</h4><p>I had been playing cricket for two hours. She had been studying since morning.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Since</span> <span class="keyword-badge">For</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Future Tenses -->
+        <div id="future" class="tab-content">
+            <div class="cards-grid">
+                <div class="card future-card">
+                    <h3>Simple Future Tense</h3>
+                    <h4>Use:</h4><p>Aane wala kaam, Future plan, Prediction</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + will + V¹ + Object</div>
+                    <h4>Example:</h4><p>I will play cricket. She will visit Lahore.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Tomorrow</span> <span class="keyword-badge">Next week</span> <span class="keyword-badge">Soon</span> <span class="keyword-badge">Later</span></div>
+                </div>
+                <div class="card future-card">
+                    <h3>Future Continuous Tense</h3>
+                    <h4>Use:</h4><p>Mustaqbil mein kisi waqt jaari kaam</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + will be + V¹+ing + Object</div>
+                    <h4>Example:</h4><p>I will be playing cricket. She will be studying.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">At this time tomorrow</span> <span class="keyword-badge">Next month</span></div>
+                </div>
+                <div class="card future-card">
+                    <h3>Future Perfect Tense</h3>
+                    <h4>Use:</h4><p>Mustaqbil mein kisi waqt tak kaam mukammal ho chuka hoga</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + will have + V³ + Object</div>
+                    <h4>Example:</h4><p>I will have played cricket. She will have completed her work.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">By</span> <span class="keyword-badge">By tomorrow</span> <span class="keyword-badge">By next year</span></div>
+                </div>
+                <div class="card future-card">
+                    <h3>Future Perfect Continuous</h3>
+                    <h4>Use:</h4><p>Mustaqbil mein kisi muddat tak kaam jaari reh chuka hoga</p>
+                    <h4>Structure:</h4><div class="structure-box">Subject + will have been + V¹+ing + Object + since/for</div>
+                    <h4>Example:</h4><p>I will have been playing cricket for two hours. She will have been studying since morning.</p>
+                    <div class="keywords"><h4>Keywords:</h4><span class="keyword-badge">Since</span> <span class="keyword-badge">For</span> <span class="keyword-badge">By the time</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Extras Section -->
+        <div id="extras" class="tab-content">
+            <div class="extras-section">
+                <h2 style="color:#2c3e50; margin-bottom:15px;">Verb Forms & Helping Verbs</h2>
+                <h3>Verb Forms</h3>
+                <table>
+                    <tr><th>Form</th><th>Name</th><th>Example (Play)</th></tr>
+                    <tr><td>V¹</td><td>Base Form</td><td>Play</td></tr>
+                    <tr><td>V²</td><td>Past Form</td><td>Played</td></tr>
+                    <tr><td>V³</td><td>Past Participle</td><td>Played</td></tr>
+                    <tr><td>V¹+ing</td><td>Ing Form</td><td>Playing</td></tr>
+                </table>
+                <h3 style="margin-top:25px;">Helping Verbs</h3>
+                <table>
+                    <tr><th>Time</th><th>Helping Verbs</th></tr>
+                    <tr><td>Present</td><td>am, is, are, has, have</td></tr>
+                    <tr><td>Past</td><td>was, were, had</td></tr>
+                    <tr><td>Future</td><td>will</td></tr>
+                </table>
+                <h3 style="margin-top:25px;">Since aur For</h3>
+                <p><strong>Since:</strong> Kisi shuru hone wale waqt ke liye (e.g., Since Monday, Since 2020, Since morning)</p>
+                <p><strong>For:</strong> Muddat ke liye (e.g., For two hours, For five days, For ten years)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHATBOT HTML -->
+    <div class="chat-icon" onclick="toggleChat()">💬</div>
+    <div class="chat-box" id="chatBox">
+        <div class="chat-header">Tenses Q&A Bot (Sawal Poochein)</div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">Assalam o Alaikum! Main Tenses ka bot hoon. Aap mujh se koi bhi sawal pooch sakte hain (jaise: "Simple present ki structure kya hai?" ya "Past perfect ke keywords batao").</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Sawal likhein..." onkeypress="handleEnter(event)">
+            <button class="chat-send-btn" onclick="sendMessage()">Bhejein</button>
+        </div>
+    </div>
+
+    <script>
+        // Tab Logic
+        function openTab(tabName) {
+            var tabContents = document.getElementsByClassName("tab-content");
+            for (var i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+            var tabButtons = document.getElementsByClassName("tab-btn");
+            for (var i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+
+        // Chatbot Logic
+        function toggleChat() {
+            var chatBox = document.getElementById("chatBox");
+            chatBox.classList.toggle('active');
+        }
+
+        function handleEnter(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            var inputField = document.getElementById("chatInput");
+            var userText = inputField.value.trim();
+            if (userText === "") return;
+
+            addMessage(userText, "user-message");
+            inputField.value = "";
+
+            // Bot thinking delay
+            setTimeout(function() {
+                var botReply = getBotResponse(userText.toLowerCase());
+                addMessage(botReply, "bot-message");
+            }, 500);
+        }
+
+        function addMessage(text, className) {
+            var messagesDiv = document.getElementById("chatMessages");
+            var msgDiv = document.createElement("div");
+            msgDiv.className = "message " + className;
+            msgDiv.innerHTML = text;
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight; // Auto-scroll
+        }
+
+        function getBotResponse(q) {
+            // Knowledge Base
+            const data = {
+                "simple present": { use: "Rozmarra aadat, Haqeeqat, Universal truth, Routine", structure: "Subject + V¹ + Object", example: "I play cricket. The sun rises in the east.", keywords: "Always, Usually, Often, Sometimes, Every day, Daily" },
+                "present continuous": { use: "Is waqt jaari kaam, Temporary action", structure: "Subject + am/is/are + V¹+ing + Object", example: "I am playing cricket. She is reading a book.", keywords: "Now, Right now, At present, Currently" },
+                "present perfect": { use: "Kaam mukammal ho chuka ho, Result mojood ho", structure: "Subject + has/have + V³ + Object", example: "I have played cricket. She has completed her work.", keywords: "Already, Just, Yet, Recently, Ever, Never" },
+                "present perfect continuous": { use: "Kaam maazi mein shuru hua aur ab tak jaari ho", structure: "Subject + has/have been + V¹+ing + Object + since/for", example: "I have been playing cricket for two hours.", keywords: "Since, For, All day, All morning" },
+                
+                "simple past": { use: "Guzra hua kaam", structure: "Subject + V² + Object", example: "I played cricket. She went to school.", keywords: "Yesterday, Last week, Ago, In 2020" },
+                "past continuous": { use: "Maazi mein kisi waqt jaari kaam", structure: "Subject + was/were + V¹+ing + Object", example: "I was playing cricket. They were watching TV.", keywords: "While, When, At that time" },
+                "past perfect": { use: "Maazi ke do kaamon mein pehle mukammal hone wala kaam", structure: "Subject + had + V³ + Object", example: "I had played cricket before he arrived.", keywords: "Before, After, By the time" },
+                "past perfect continuous": { use: "Maazi mein kisi muddat tak jaari rehne wala kaam", structure: "Subject + had been + V¹+ing + Object + since/for", example: "I had been playing cricket for two hours.", keywords: "Since, For" },
+                
+                "simple future": { use: "Aane wala kaam, Future plan, Prediction", structure: "Subject + will + V¹ + Object", example: "I will play cricket. She will visit Lahore.", keywords: "Tomorrow, Next week, Soon, Later" },
+                "future continuous": { use: "Mustaqbil mein kisi waqt jaari kaam", structure: "Subject + will be + V¹+ing + Object", example: "I will be playing cricket. She will be studying.", keywords: "At this time tomorrow, Next month" },
+                "future perfect": { use: "Mustaqbil mein kisi waqt tak kaam mukammal ho chuka hoga", structure: "Subject + will have + V³ + Object", example: "I will have played cricket.", keywords: "By, By tomorrow, By next year" },
+                "future perfect continuous": { use: "Mustaqbil mein kisi muddat tak kaam jaari reh chuka hoga", structure: "Subject + will have been + V¹+ing + Object + since/for", example: "I will have been playing cricket for two hours.", keywords: "Since, For, By the time" }
+            };
+
+            // Greetings
+            if (q.includes("salam") || q.includes("hello") || q.includes("hi") || q.includes("assalam")) {
+                return "Walaikum Assalam! Kya hal hain? Tenses ke baray mein kuch poochein.";
+            }
+            if (q.includes("shukriya") || q.includes("thanks") || q.includes("thank you")) {
+                return "Khush rahiye! Agar aur kuch poochna ho toh zaroor poochein.";
+            }
+
+            // Check for specific topics
+            if (q.includes("verb form") || q.includes("v1") || q.includes("v2") || q.includes("v3")) {
+                return "Verb Forms: <br>V¹ (Base Form - Play) <br>V² (Past Form - Played) <br>V³ (Past Participle - Played) <br>V¹+ing (Ing Form - Playing)";
+            }
+            if (q.includes("helping verb")) {
+                return "Helping Verbs: <br>Present: am, is, are, has, have <br>Past: was, were, had <br>Future: will";
+            }
+            if (q.includes("since")) {
+                return "Since: Kisi shuru hone wale waqt ke liye (Examples: Since Monday, Since 2020, Since morning).";
+            }
+            if (q.includes("for")) {
+                return "For: Muddat ke liye (Examples: For two hours, For five days, For ten years).";
+            }
+
+            // Check Tenses
+            for (var tense in data) {
+                if (q.includes(tense)) {
+                    var info = data[tense];
+                    
+                    if (q.includes("structure") || q.includes("formula")) {
+                        return "<b>" + tense.toUpperCase() + " Structure:</b><br>" + info.structure;
+                    }
+                    if (q.includes("use") || q.includes("kab") || q.includes("kahan")) {
+                        return "<b>" + tense.toUpperCase() + " Use:</b><br>" + info.use;
+                    }
+                    if (q.includes("example")) {
+                        return "<b>" + tense.toUpperCase() + " Examples:</b><br>" + info.example;
+                    }
+                    if (q.includes("keyword") || q.includes("sign")) {
+                        return "<b>" + tense.toUpperCase() + " Keywords:</b><br>" + info.keywords;
+                    }
+                    
+                    // If asked generally, return full info
+                    return "<b>" + tense.toUpperCase() + ":</b><br>👉 Use: " + info.use + "<br>👉 Structure: " + info.structure + "<br>👉 Example: " + info.example + "<br>👉 Keywords: " + info.keywords;
+                }
+            }
+
+            // Fallback
+            return "Mujhe samajh nahi aaya. Kisi specific tense ka naam le kar poochein (jaise 'Simple Present', 'Past Continuous') ya 'Helping Verbs' / 'Verb Forms' ke baare mein poochein.";
+        }
+    </script>
+
+</body>
+</html>
